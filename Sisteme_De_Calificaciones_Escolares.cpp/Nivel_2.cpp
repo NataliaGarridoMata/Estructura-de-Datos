@@ -4,147 +4,159 @@
 
 using namespace std;
 
+const int MAX_ESTUDIANTES = 100;
+string nombres[MAX_ESTUDIANTES];
+int edades[MAX_ESTUDIANTES];
+float calificaciones[MAX_ESTUDIANTES][3];
+int totalEstudiantes = 0;
+
+// Prototipos
+void mostrarMenu();
+int leerEntero(string mensaje, int min, int max);
+float leerCalificacion(int numero);
+float calcularPromedio(float suma, int n);
+string obtenerEstado(float promedio);
+void registrarEstudiante();
+void mostrarEstudiantes();
+
 int main() {
-    const int MAX_ESTUDIANTES = 100;
-    string nombres[MAX_ESTUDIANTES];
-    int edades[MAX_ESTUDIANTES] = {};
-    float calificaciones[MAX_ESTUDIANTES][3] = {};
-    int totalEstudiantes = 0;
-    int opcion = 0;
-    bool salir = false;
+    int opcion;
 
-    while (!salir) {
-        
-        do {
-            cout << "\n----- SISTEMA DE CALIFICACIONES ESCOLARES -----\n";
-            cout << "1. Registrar estudiante\n";
-            cout << "2. Ver informacion de los estudiantes\n";
-             cout << "3. Salir del programa\n";
-            cout << "4. Registrar otro estudiante\n";
-            cout << "Elige una opcion (1-4): ";
+    do {
+        mostrarMenu();
+        opcion = leerEntero("Elige una opcion (1-4): ", 1, 4);
 
-            if (!(cin >> opcion)) {
-                cout << "Opcion invalida. Escribe un numero del 1 al 4.\n";
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                opcion = 0;
-            } else if (opcion < 1 || opcion > 4) {
-                cout << "Opcion invalida. Elige 1, 2, 3 o 4.\n";
-            }
-        } while (opcion < 1 || opcion > 4);
-
-        if (opcion == 3) {
+        if (opcion == 1 || opcion == 4) {
+            registrarEstudiante();
+        } else if (opcion == 2) {
+            mostrarEstudiantes();
+        } else {
             cout << "Programa finalizado.\n";
-            salir = true;
-            continue;
         }
-
-        switch (opcion) {
-            case 1:
-            case 4: {
-                if (totalEstudiantes == MAX_ESTUDIANTES) {
-                    cout << "Se alcanzo el limite de 100 estudiantes.\n";
-                    break;
-                }
-
-                string nuevoNombre;
-                int nuevaEdad = 0;
-                float nuevasCalificaciones[3] = {};
-
-                cout << "Ingresa el nombre del estudiante: ";
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                getline(cin, nuevoNombre);
-
-                if (nuevoNombre.find_first_of("0123456789") != string::npos) {
-                    cout << "Error: el nombre no puede contener numeros.\n";
-                    break;
-                }
-
-               
-                while (true) {
-                    cout << "Ingresa la edad : ";
-
-                    if (cin >> nuevaEdad) {
-                        if (nuevaEdad > 0 && nuevaEdad < 120) {
-                            break;
-                        }
-                        cout << "Edad invalida. Intenta de nuevo.\n";
-                    } else {
-                        cout << "Debes ingresar un numero entero.\n";
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                    }
-                }
-
-                
-                for (int i = 0; i < 3; i++) {
-                    while (true) {
-                        cout << "Ingresa la calificacion " << i + 1 << " (0-10): ";
-
-                        if (cin >> nuevasCalificaciones[i]) {
-                            if (nuevasCalificaciones[i] >= 0 &&
-                                nuevasCalificaciones[i] <= 10) {
-                                break;
-                            }
-                            cout << "Debe estar entre 0 y 10. Intenta de nuevo.\n";
-                        } else {
-                            cout << "Debes ingresar un numero.\n";
-                            cin.clear();
-                            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                        }
-                    }
-                }
-
-                
-                nombres[totalEstudiantes] = nuevoNombre;
-                edades[totalEstudiantes] = nuevaEdad;
-                for (int i = 0; i < 3; i++) {
-                    calificaciones[totalEstudiantes][i] = nuevasCalificaciones[i];
-                }
-                totalEstudiantes++;
-
-                cout << "Estudiante registrado correctamente. Total registrados: "
-                     << totalEstudiantes << '\n';
-                break;
-            }
-
-            case 2: {
-                if (totalEstudiantes == 0) {
-                    cout << "Todavia no hay estudiantes registrados.\n";
-                    break;
-                }
-
-            
-                for (int estudiante = 0; estudiante < totalEstudiantes; estudiante++) {
-                    float promedio = 0;
-
-                    cout << "\n----- ESTUDIANTE " << estudiante + 1 << " -----\n";
-                    cout << "Nombre: " << nombres[estudiante] << '\n';
-                    cout << "Edad: " << edades[estudiante] << " anos\n";
-
-                    for (int i = 0; i < 3; i++) {
-                        cout << "Calificacion " << i + 1 << ": "
-                             << calificaciones[estudiante][i] << '\n';
-                        promedio += calificaciones[estudiante][i];
-                    }
-
-                    promedio /= 3;
-                    cout << "Promedio final: " << promedio << '\n';
-
-                    if (promedio >= 9) {
-                        cout << "Excelente trabajo.\n";
-                    } else if (promedio >= 7) {
-                        cout << "Buen trabajo.\n";
-                    } else if (promedio >= 6) {
-                        cout << "Aprobado con lo minimo.\n";
-                    } else {
-                        cout << "Reprobado.\n";
-                    }
-                }
-                break;
-            }
-        }
-    }
+    } while (opcion != 3);
 
     return 0;
+}
+
+void mostrarMenu() {
+    cout << "\n----- SISTEMA DE CALIFICACIONES ESCOLARES -----\n";
+    cout << "1. Registrar estudiante\n";
+    cout << "2. Ver informacion de los estudiantes\n";
+    cout << "3. Salir del programa\n";
+    cout << "4. Registrar otro estudiante\n";
+}
+
+int leerEntero(string mensaje, int min, int max) {
+    int valor;
+
+    while (true) {
+        cout << mensaje;
+
+        if (cin >> valor) {
+            if (valor >= min && valor <= max) {
+                return valor;
+            }
+            cout << "Opcion invalida. Debe estar entre " << min
+                 << " y " << max << ".\n";
+        } else {
+            cout << "Entrada invalida. Escribe un numero entero.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+}
+
+
+float leerCalificacion(int numero) {
+    float calificacion;
+
+    while (true) {
+        cout << "Ingresa la calificacion " << numero << ": ";
+
+        if (cin >> calificacion) {
+            if (calificacion >= 0 && calificacion <= 10) {
+                return calificacion;
+            }
+            cout << "La calificacion debe estar entre 0 y 10.\n";
+        } else {
+            cout << "Entrada invalida. Escribe un numero.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        }
+    }
+}
+
+float calcularPromedio(float suma, int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    return suma / n;
+}
+
+
+string obtenerEstado(float promedio) {
+    if (promedio >= 9) {
+        return "EXCELENTE";
+    } else if (promedio >= 6) {
+        return "APROBADO";
+    }
+    return "REPROBADO";
+}
+
+
+void registrarEstudiante() {
+    if (totalEstudiantes >= MAX_ESTUDIANTES) {
+        cout << "Se alcanzo el limite de " << MAX_ESTUDIANTES
+             << " estudiantes.\n";
+        return;
+    }
+
+    string nombre;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    do {
+        cout << "Ingresa el nombre del estudiante: ";
+        getline(cin, nombre);
+
+        if (nombre.find_first_of("0123456789") != string::npos) {
+            cout << "El nombre no debe contener numeros. Intenta de nuevo.\n";
+        }
+    } while (nombre.find_first_of("0123456789") != string::npos);
+
+    edades[totalEstudiantes] = leerEntero("Ingresa la edad: ", 1, 119);
+
+    for (int i = 0; i < 3; i++) {
+        calificaciones[totalEstudiantes][i] = leerCalificacion(i + 1);
+    }
+
+    nombres[totalEstudiantes] = nombre;
+    totalEstudiantes++;
+    cout << "Estudiante registrado. Total registrados: "
+         << totalEstudiantes << '\n';
+}
+
+
+void mostrarEstudiantes() {
+    if (totalEstudiantes == 0) {
+        cout << "Todavia no hay estudiantes registrados.\n";
+        return;
+    }
+
+    for (int estudiante = 0; estudiante < totalEstudiantes; estudiante++) {
+        float suma = 0;
+
+        cout << "\n----- ESTUDIANTE " << estudiante + 1 << " -----\n";
+        cout << "Nombre: " << nombres[estudiante] << '\n';
+        cout << "Edad: " << edades[estudiante] << " anios\n";
+
+        for (int i = 0; i < 3; i++) {
+            cout << "Calificacion " << i + 1 << ": "
+                 << calificaciones[estudiante][i] << '\n';
+            suma += calificaciones[estudiante][i];
+        }
+
+        float promedio = calcularPromedio(suma, 3);
+        cout << "Promedio: " << promedio << '\n';
+        cout << "Estado: " << obtenerEstado(promedio) << '\n';
+    }
 }
